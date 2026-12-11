@@ -1,16 +1,22 @@
-import React from 'react';
+import React, { useContext } from 'react';
 
-const SearchBar = ({ search, setSearch }) => {
+import { StudentContext } from '../context/StudentContext';
+
+const SearchBar = () => {
+
+  const { search, setSearch } = useContext(StudentContext);
+
   return (
-    <div>
-      <input
-        type="text"
-        placeholder="Search student..."
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-    </div>
+
+    <input
+      type="text"
+      placeholder="Search student..."
+      value={search}
+      onChange={(e) => setSearch(e.target.value)}
+    />
+
   );
+
 };
 
 export default SearchBar;

@@ -1,98 +1,46 @@
-import React, { useState, useEffect } from 'react';
+import React, { useContext, useState, useEffect } from 'react';
 
 import DashboardHeader from './components/DashboardHeader';
 import StudentCard from './components/StudentCard';
 import SearchBar from './components/SearchBar';
 import SortControls from './components/SortControls';
+import AddStudentForm from './components/AddStudentForm';
+
+import { StudentContext } from './context/StudentContext';
+import { ThemeContext } from './context/ThemeContext';
 
 function App() {
 
-  const [students, setStudents] = useState([]);
+  const { students, search, sort } = useContext(StudentContext);
 
-  const [search, setSearch] = useState("");
+  const { theme } = useContext(ThemeContext);
 
-  const [sort, setSort] = useState("default");
+  const [message, setMessage] = useState(false);
 
-  const [loading, setLoading] = useState(true);
-
-  // Load student data
+  // Success message
   useEffect(() => {
 
-    setTimeout(() => {
+    if (message) {
 
-      const data = [
-        {
-          id: 101,
-          name: "Rahim",
-          major: "Computer Science",
-          gpa: 3.8,
-          avatar: "https://i.pravatar.cc/150?img=11",
-          favorite: false
-        },
-        {
-          id: 102,
-          name: "Karim",
-          major: "Business",
-          gpa: 3.5,
-          avatar: "https://i.pravatar.cc/150?img=12",
-          favorite: false
-        },
-        {
-          id: 103,
-          name: "Sakib",
-          major: "Computer Science",
-          gpa: 3.9,
-          avatar: "https://i.pravatar.cc/150?img=13",
-          favorite: false
-        },
-        {
-          id: 104,
-          name: "Nusrat",
-          major: "English",
-          gpa: 3.6,
-          avatar: "https://i.pravatar.cc/150?img=44",
-          favorite: false
-        }
-      ];
+      const timer = setTimeout(() => {
+        setMessage(false);
+      }, 3000);
 
-      setStudents(data);
-      setLoading(false);
+      return () => clearTimeout(timer);
 
-    }, 1500);
+    }
 
-  }, []);
+  }, [message]);
 
-  // Update browser title
+  // Browser title
   useEffect(() => {
-    document.title = `Dashboard - ${filteredStudents.length} Students`;
-  });
 
-  // Favorite toggle
-  const toggleFavorite = (id) => {
+    document.title = `Dashboard - ${students.length} Students`;
 
-    const updatedStudents = students.map((student) => {
+  }, [students.length]);
 
-      if (student.id === id) {
-        return {
-          ...student,
-          favorite: !student.favorite
-        };
-      }
-
-      return student;
-
-    });
-
-    setStudents(updatedStudents);
-  };
-
-  // Remove student
-  const removeStudent = (id) => {
-    setStudents(students.filter(student => student.id !== id));
-  };
-
-  // Search students
-  let filteredStudents = students.filter((student) => {
+  // Search
+  let filteredStudents = students.filter(student => {
 
     return (
       student.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -103,59 +51,72 @@ function App() {
 
   // Sorting
   if (sort === "name") {
+
     filteredStudents.sort((a, b) =>
       a.name.localeCompare(b.name)
     );
+
   }
 
   if (sort === "gpa") {
-    filteredStudents.sort((a, b) => b.gpa - a.gpa);
+
+    filteredStudents.sort((a, b) =>
+      b.gpa - a.gpa
+    );
+
   }
 
-  // Count favorites
-  const favoriteCount = students.filter(
-    student => student.favorite
-  ).length;
-
   return (
-    <div className="app">
 
-      <DashboardHeader favoriteCount={favoriteCount} />
+    <div className={`app ${theme}`}>
 
-      <h2>Student List</h2>
+      <DashboardHeader />
 
-      <SearchBar
-        search={search}
-        setSearch={setSearch}
-      />
+      <div className="container">
 
-      <SortControls setSort={setSort} />
+        <AddStudentForm onSuccess={() => setMessage(true)} />
 
-      {loading ? (
+        {message && (
 
-        <h2>Loading Students...</h2>
+          <h3 className="success">
+            Student Added Successfully!
+          </h3>
 
-      ) : (
+        )}
+
+        <h2>Student List</h2>
+
+        <SearchBar />
+
+        <SortControls />
 
         <div className="student-list">
 
-          {filteredStudents.map((student) => (
+          {filteredStudents.length > 0 ? (
 
-            <StudentCard
-              key={student.id}
-              student={student}
-              toggleFavorite={toggleFavorite}
-              removeStudent={removeStudent}
-            />
+            filteredStudents.map(student => (
 
-          ))}
+              <StudentCard
+                key={student.id}
+                student={student}
+              />
+
+            ))
+
+          ) : (
+
+            <h3>No Students Found</h3>
+
+          )}
 
         </div>
 
-      )}
+      </div>
 
     </div>
+
   );
+
 }
 
 export default App;
