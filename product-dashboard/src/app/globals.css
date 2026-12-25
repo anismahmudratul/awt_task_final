@@ -1,0 +1,10 @@
+@import "tailwindcss";
+
+:root {
+  --color-primary: #2563eb;
+  --color-border: #e5e7eb;
+  --color-bg-card: #ffffff;
+  --text-lg: 1.125rem;
+  --spacing-md: 1rem;
+  --radius-md: 0.5rem;
+}
