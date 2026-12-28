@@ -19,6 +19,16 @@ export const metadata: Metadata = {
   description: "Manage and browse your product inventory built with Next.js App Router.",
 };
 
+const themeScript = `
+(function() {
+  try {
+    if (localStorage.getItem('theme') === 'dark') {
+      document.documentElement.classList.add('dark');
+    }
+  } catch (e) {}
+})();
+`;
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -27,24 +37,27 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+      </head>
+      <body className="flex min-h-full flex-col bg-zinc-50 text-zinc-900 transition-colors dark:bg-zinc-950 dark:text-zinc-100">
         <Suspense
           fallback={
-            <nav
-              style={{
-                padding: "1rem",
-                borderBottom: "1px solid var(--color-border)",
-              }}
-            >
-              Product Inventory
-            </nav>
+            <header className="border-b border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900">
+              <div className="mx-auto max-w-6xl text-lg font-bold text-brand">
+                Product Inventory
+              </div>
+            </header>
           }
         >
           <Navbar />
         </Suspense>
-        <main className="flex-1 w-full max-w-6xl mx-auto p-6">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+          {children}
+        </main>
       </body>
     </html>
   );

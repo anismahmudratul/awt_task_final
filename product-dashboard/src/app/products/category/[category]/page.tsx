@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import ProductCard from "@/custom_components/ProductCard";
+import ProductCardSkeleton from "@/custom_components/ProductCardSkeleton";
 import { api, extractErrorMessages, sortNewestFirst } from "@/lib/api";
 import { Product } from "@/types/product";
 
@@ -71,11 +72,12 @@ function CategoryProductsContent() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">Category: {decodedCategory}</h1>
+        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+          Category: {decodedCategory}
+        </h1>
         <Link
           href="/products"
-          className="text-sm font-medium underline"
-          style={{ color: "var(--color-primary)" }}
+          className="text-sm font-medium text-brand underline transition-colors hover:text-brand-dark"
         >
           Back to products
         </Link>
@@ -84,20 +86,22 @@ function CategoryProductsContent() {
       {error && (
         <div
           role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
         >
           {error}
         </div>
       )}
 
-      {loading && <p className="text-zinc-600">Loading...</p>}
+      {loading && <ProductCardSkeleton count={6} />}
 
       {!loading && !error && products.length === 0 && (
-        <p className="text-zinc-600">No products yet in this category.</p>
+        <p className="text-zinc-600 dark:text-zinc-400">
+          No products yet in this category.
+        </p>
       )}
 
       {!loading && products.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {products.map((product) => (
             <ProductCard
               key={product.id}
@@ -114,7 +118,7 @@ function CategoryProductsContent() {
 
 export default function CategoryProductsPage() {
   return (
-    <Suspense fallback={<p className="text-zinc-600">Loading...</p>}>
+    <Suspense fallback={<ProductCardSkeleton count={6} />}>
       <CategoryProductsContent />
     </Suspense>
   );

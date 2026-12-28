@@ -70,7 +70,12 @@ function EditProductContent() {
   }
 
   if (loading) {
-    return <p className="text-zinc-600">Loading...</p>;
+    return (
+      <div className="max-w-xl animate-pulse space-y-4">
+        <div className="h-9 w-1/3 rounded bg-zinc-200 dark:bg-zinc-700" />
+        <div className="h-96 rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900" />
+      </div>
+    );
   }
 
   if (loadError || !initialValues) {
@@ -78,14 +83,13 @@ function EditProductContent() {
       <section className="flex flex-col gap-4 py-8">
         <div
           role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700"
+          className="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
         >
           {loadError ?? "Product not found."}
         </div>
         <Link
           href="/products"
-          className="text-sm font-medium underline"
-          style={{ color: "var(--color-primary)" }}
+          className="text-sm font-medium text-brand underline transition-colors hover:text-brand-dark"
         >
           Back to products
         </Link>
@@ -96,11 +100,12 @@ function EditProductContent() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">Edit Product</h1>
+        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+          Edit Product
+        </h1>
         <Link
           href={`/products/${id}`}
-          className="text-sm font-medium underline"
-          style={{ color: "var(--color-primary)" }}
+          className="text-sm font-medium text-brand underline transition-colors hover:text-brand-dark"
         >
           Back to product details
         </Link>
@@ -119,7 +124,14 @@ function EditProductContent() {
 
 export default function EditProductPage() {
   return (
-    <Suspense fallback={<p className="text-zinc-600">Loading...</p>}>
+    <Suspense
+      fallback={
+        <div className="max-w-xl animate-pulse space-y-4">
+          <div className="h-9 w-1/3 rounded bg-zinc-200 dark:bg-zinc-700" />
+          <div className="h-96 rounded-lg border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900" />
+        </div>
+      }
+    >
       <EditProductContent />
     </Suspense>
   );

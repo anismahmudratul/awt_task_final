@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { api, extractErrorMessages } from "@/lib/api";
+import Button from "./Button";
 
 type PriceStockFormProps = {
   productId: number;
@@ -21,6 +22,16 @@ export default function PriceStockForm({
   const [errors, setErrors] = useState<string[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const priceInvalid = price.trim() === "" || Number(price) <= 0;
+  const stockInvalid = stock.trim() === "" || Number(stock) < 0;
+
+  const inputBase =
+    "rounded-md border px-3 py-2 text-sm transition-colors bg-white text-zinc-900 focus:outline-none focus:ring-2 dark:bg-zinc-800 dark:text-zinc-100";
+  const inputValid =
+    "border-zinc-300 focus:border-brand focus:ring-brand/30 dark:border-zinc-700";
+  const inputError =
+    "border-red-500 focus:border-red-500 focus:ring-red-500/30 dark:border-red-500";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,17 +56,18 @@ export default function PriceStockForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-lg p-5 shadow-sm"
-      style={{ border: "1px solid var(--color-border)", background: "var(--color-bg-card)" }}
+      className="flex flex-col gap-3 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900"
     >
-      <h2 className="text-lg font-semibold">Quick Update: Price &amp; Stock</h2>
+      <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+        Quick Update: Price &amp; Stock
+      </h2>
 
       {errors.length > 0 && (
         <div
           role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700"
+          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-800 dark:bg-red-950/60 dark:text-red-300"
         >
-          <ul className="list-disc pl-5 flex flex-col gap-1">
+          <ul className="flex list-disc flex-col gap-1 pl-5">
             {errors.map((err, index) => (
               <li key={index}>{err}</li>
             ))}
@@ -63,11 +75,18 @@ export default function PriceStockForm({
         </div>
       )}
 
-      {message && <p className="text-sm text-green-700">{message}</p>}
+      {message && (
+        <p className="text-sm font-medium text-green-700 dark:text-green-400">
+          {message}
+        </p>
+      )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
-          <label htmlFor="quick-price" className="text-sm font-medium">
+          <label
+            htmlFor="quick-price"
+            className="text-sm font-medium text-zinc-700 dark:text-zinc-200"
+          >
             Price
           </label>
           <input
@@ -76,13 +95,16 @@ export default function PriceStockForm({
             step="any"
             value={price}
             onChange={(e) => setPrice(e.target.value)}
-            className="rounded-md border px-3 py-2 text-sm"
-            style={{ borderColor: "var(--color-border)" }}
+            className={`${inputBase} ${priceInvalid ? inputError : inputValid}`}
+            aria-invalid={priceInvalid}
           />
         </div>
 
         <div className="flex flex-col gap-1">
-          <label htmlFor="quick-stock" className="text-sm font-medium">
+          <label
+            htmlFor="quick-stock"
+            className="text-sm font-medium text-zinc-700 dark:text-zinc-200"
+          >
             Stock
           </label>
           <input
@@ -91,21 +113,16 @@ export default function PriceStockForm({
             step="1"
             value={stock}
             onChange={(e) => setStock(e.target.value)}
-            className="rounded-md border px-3 py-2 text-sm"
-            style={{ borderColor: "var(--color-border)" }}
+            className={`${inputBase} ${stockInvalid ? inputError : inputValid}`}
+            aria-invalid={stockInvalid}
           />
         </div>
       </div>
 
       <div>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
-          style={{ background: "var(--color-primary)" }}
-        >
+        <Button type="submit" variant="primary" disabled={submitting}>
           {submitting ? "Updating..." : "Update"}
-        </button>
+        </Button>
       </div>
     </form>
   );

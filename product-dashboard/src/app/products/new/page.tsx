@@ -52,11 +52,12 @@ export default function NewProductPage() {
   return (
     <section className="flex flex-col gap-6">
       <div className="flex flex-col gap-1">
-        <h1 className="text-3xl font-bold">Add Product</h1>
+        <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100">
+          Add Product
+        </h1>
         <Link
           href="/products"
-          className="text-sm font-medium underline"
-          style={{ color: "var(--color-primary)" }}
+          className="text-sm font-medium text-brand underline transition-colors hover:text-brand-dark"
         >
           Back to products
         </Link>
